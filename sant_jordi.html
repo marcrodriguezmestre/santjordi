@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>⚔ Sant Jordi ⚔</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Pro:ital,wght@0,400;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f0c040;
+    --gold-dark: #8b6914;
+    --red: #c0392b;
+    --red-bright: #e74c3c;
+    --bg-dark: #0a0612;
+    --bg-mid: #12082a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg-dark);
+    background-image:
+      radial-gradient(ellipse at 20% 50%, rgba(40,10,80,0.4) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(80,20,10,0.3) 0%, transparent 50%);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cinzel', serif;
+    overflow: hidden;
+    padding: 8px;
+  }
+
+  /* Stars background */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 15%, rgba(255,220,100,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 25% 40%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 10%, rgba(255,220,100,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 75% 60%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 30%, rgba(255,220,100,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 40% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 85%, rgba(255,220,100,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 5% 70%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 50%, rgba(255,220,100,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 25%, rgba(255,255,255,0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #game-shell {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+    background: linear-gradient(160deg, #12082a 0%, #0d1a0a 60%, #1a0808 100%);
+    border: 2px solid var(--gold-dark);
+    border-radius: 6px;
+    box-shadow:
+      0 0 80px rgba(180,100,10,0.25),
+      0 0 160px rgba(180,100,10,0.1),
+      inset 0 0 80px rgba(0,0,0,0.5);
+    z-index: 1;
+  }
+
+  /* Corner ornaments */
+  #game-shell::before, #game-shell::after,
+  #corner-bl, #corner-br {
+    content: '✦';
+    position: absolute;
+    font-size: 18px;
+    color: var(--gold);
+    text-shadow: 0 0 12px #ffaa00;
+    z-index: 10;
+    pointer-events: none;
+    line-height: 1;
+  }
+  #game-shell::before { top: 8px; left: 12px; }
+  #game-shell::after  { top: 8px; right: 12px; }
+  #corner-bl { bottom: 8px; left: 12px; }
+  #corner-br { bottom: 8px; right: 12px; }
+
+  /* Banner */
+  #banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 36px 9px;
+    border-bottom: 1px solid rgba(180,130,20,0.4);
+    background: linear-gradient(90deg, rgba(80,30,0,0.7), rgba(20,10,40,0.7), rgba(80,30,0,0.7));
+  }
+  #title-txt {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(14px, 4vw, 20px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 0 0 20px #ffaa00, 0 2px 4px #000;
+  }
+  #hud-roses {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px, 3vw, 14px);
+    color: #e8c060;
+    text-shadow: 0 0 8px #ffaa00;
+    letter-spacing: 1px;
+  }
+
+  /* Canvas area */
+  #canvas-wrap {
+    position: relative;
+    width: 100%;
+    line-height: 0;
+  }
+  #cv, #particles {
+    display: block;
+    width: 100%;
+  }
+  #particles {
+    position: absolute;
+    top: 0; left: 0;
+    pointer-events: none;
+  }
+
+  /* Overlay */
+  #overlay {
+    display: none;
+    position: absolute;
+    inset: 0;
+    z-index: 20;
+    background: rgba(5,2,15,0.85);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+  #overlay.show { display: flex; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  /* Decorative line above title */
+  #overlay::before {
+    content: '— ✦ —';
+    font-size: 18px;
+    color: var(--gold);
+    letter-spacing: 8px;
+    text-shadow: 0 0 10px #ffaa00;
+  }
+
+  #ov-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(24px, 7vw, 36px);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-shadow: 0 0 30px currentColor, 0 4px 8px #000;
+    text-align: center;
+    padding: 0 20px;
+    animation: titlePop 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  @keyframes titlePop {
+    0%   { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1);   opacity: 1; }
+  }
+  #ov-sub {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: clamp(15px, 4vw, 18px);
+    color: #d4b880;
+    text-align: center;
+    padding: 0 24px;
+  }
+  #ov-emoji { font-size: clamp(32px, 9vw, 44px); }
+
+  #rbtn {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(12px, 3.5vw, 14px);
+    letter-spacing: 2px;
+    font-weight: 700;
+    padding: 13px 34px;
+    background: linear-gradient(135deg, #7a1818, var(--red), #7a1818);
+    color: #fff;
+    border: 1.5px solid var(--red-bright);
+    border-radius: 4px;
+    cursor: pointer;
+    box-shadow: 0 0 24px rgba(200,50,30,0.5), inset 0 1px 0 rgba(255,100,80,0.2);
+    transition: all 0.15s;
+    text-transform: uppercase;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    margin-top: 4px;
+  }
+  #rbtn:hover, #rbtn:active {
+    box-shadow: 0 0 36px rgba(230,80,50,0.75);
+    transform: scale(1.05);
+    background: linear-gradient(135deg, #9a2020, #e74c3c, #9a2020);
+  }
+
+  /* Bottom controls */
+  #bottom-bar {
+    padding: 12px 16px 14px;
+    background: linear-gradient(0deg, rgba(6,3,18,0.96), rgba(12,6,28,0.85));
+    border-top: 1px solid rgba(180,130,20,0.35);
+    border-radius: 0 0 4px 4px;
+  }
+
+  #dpad {
+    display: grid;
+    grid-template-areas: ". u ." "l c r" ". d .";
+    grid-template-columns: 64px 64px 64px;
+    grid-template-rows: 60px 60px 60px;
+    gap: 6px;
+    margin: 0 auto;
+    width: fit-content;
+  }
+
+  .db {
+    border-radius: 12px;
+    background: linear-gradient(145deg, rgba(55,28,8,0.85), rgba(18,8,4,0.95));
+    border: 1.5px solid rgba(200,150,30,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    color: var(--gold);
+    cursor: pointer;
+    box-shadow:
+      0 4px 14px rgba(0,0,0,0.6),
+      inset 0 1px 0 rgba(255,200,60,0.12),
+      0 0 8px rgba(180,120,10,0.1);
+    transition: all 0.08s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+  .db:active, .db.pressed {
+    background: linear-gradient(145deg, rgba(160,90,8,0.7), rgba(60,28,4,0.9));
+    box-shadow: 0 0 20px rgba(255,160,0,0.5), inset 0 2px 6px rgba(0,0,0,0.5);
+    transform: scale(0.9);
+    color: #fff;
+    border-color: rgba(255,200,60,0.7);
+  }
+
+  #dpad-c { grid-area: c; display:flex; align-items:center; justify-content:center; font-size:14px; color: rgba(180,130,20,0.25); pointer-events:none; }
+  #btn-u { grid-area: u; }
+  #btn-d { grid-area: d; }
+  #btn-l { grid-area: l; }
+  #btn-r { grid-area: r; }
+
+  /* Responsive */
+  @media (max-height: 700px) {
+    #dpad { grid-template-rows: 52px 52px 52px; gap:4px; }
+    .db { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="game-shell">
+  <div id="corner-bl"></div>
+  <div id="corner-br"></div>
+
+  <div id="banner">
+    <div id="title-txt">⚔ SANT JORDI ⚔</div>
+    <div id="hud-roses">🌹 <span id="rose-count">0</span> / 8</div>
+  </div>
+
+  <div id="canvas-wrap">
+    <canvas id="cv"></canvas>
+    <canvas id="particles"></canvas>
+    <div id="overlay">
+      <div id="ov-title"></div>
+      <div id="ov-sub"></div>
+      <div id="ov-emoji"></div>
+      <button id="rbtn">⚔ Tornar a jugar</button>
+    </div>
+  </div>
+
+  <div id="bottom-bar">
+    <div id="dpad">
+      <div class="db" id="btn-u">▲</div>
+      <div class="db" id="btn-l">◀</div>
+      <div id="dpad-c">✦</div>
+      <div class="db" id="btn-r">▶</div>
+      <div class="db" id="btn-d">▼</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const pc = document.getElementById('particles');
+const pctx = pc.getContext('2d');
+const roseCount = document.getElementById('rose-count');
+const overlay = document.getElementById('overlay');
+const ovTitle = document.getElementById('ov-title');
+const ovSub   = document.getElementById('ov-sub');
+const ovEmoji = document.getElementById('ov-emoji');
+const rbtn    = document.getElementById('rbtn');
+
+const COLS=15, ROWS=15, TILE=32, W=COLS*TILE, H=ROWS*TILE, TOTAL=8;
+cv.width = pc.width = W;
+cv.height = pc.height = H;
+
+// ---- PARTICLES ----
+let parts = [];
+function spawnParticles(x,y,col,n=14){
+  for(let i=0;i<n;i++){
+    let a=Math.random()*Math.PI*2, sp=1.2+Math.random()*3.5;
+    parts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:1,col,r:2+Math.random()*4});
+  }
+}
+function updateParticles(){
+  pctx.clearRect(0,0,W,H);
+  parts = parts.filter(p=>{
+    p.x+=p.vx; p.y+=p.vy; p.vy+=0.07; p.life-=0.022; p.r*=0.975;
+    if(p.life<=0) return false;
+    pctx.globalAlpha=p.life*p.life;
+    pctx.fillStyle=p.col;
+    pctx.beginPath(); pctx.arc(p.x,p.y,p.r,0,Math.PI*2); pctx.fill();
+    return true;
+  });
+  pctx.globalAlpha=1;
+}
+
+// ---- STATE ----
+let player, dragon, roses, gameState, animFrame;
+let playerTimer=0, dragonTimer=0, winFrame=0;
+const pressed = {};
+
+function init(){
+  player = {x:1,y:1,facing:1,step:0,px:TILE*1+TILE/2,py:TILE*1+TILE/2+4};
+  dragon = {x:13,y:13,rx:13*TILE+TILE/2,ry:13*TILE+TILE/2+4,wing:0,tail:0,mouth:0};
+  roses=[]; parts=[];
+  let tries=0;
+  while(roses.length<TOTAL && tries<600){
+    tries++;
+    let rx=1+Math.floor(Math.random()*(COLS-2));
+    let ry=1+Math.floor(Math.random()*(ROWS-2));
+    if(roses.some(r=>Math.abs(r.x-rx)<2&&Math.abs(r.y-ry)<2)) continue;
+    if(rx<3&&ry<3) continue;
+    if(rx>11&&ry>11) continue;
+    roses.push({x:rx,y:ry,ph:Math.random()*6.28});
+  }
+  gameState='play'; animFrame=0; playerTimer=0; dragonTimer=0;
+  roseCount.textContent='0';
+  overlay.classList.remove('show');
+}
+
+// ---- INPUT ----
+function mkBtn(id,dir){
+  const el=document.getElementById(id);
+  el.addEventListener('touchstart',e=>{e.preventDefault();pressed[dir]=true;el.classList.add('pressed');},{passive:false});
+  el.addEventListener('touchend',e=>{e.preventDefault();delete pressed[dir];el.classList.remove('pressed');},{passive:false});
+  el.addEventListener('touchcancel',()=>{delete pressed[dir];el.classList.remove('pressed');});
+  el.addEventListener('mousedown',()=>{pressed[dir]=true;});
+  el.addEventListener('mouseup',()=>{delete pressed[dir];});
+  el.addEventListener('mouseleave',()=>{delete pressed[dir];});
+}
+mkBtn('btn-u','u'); mkBtn('btn-d','d'); mkBtn('btn-l','l'); mkBtn('btn-r','r');
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowUp'||e.key==='w'){e.preventDefault();pressed['u']=true;}
+  if(e.key==='ArrowDown'||e.key==='s'){e.preventDefault();pressed['d']=true;}
+  if(e.key==='ArrowLeft'||e.key==='a'){e.preventDefault();pressed['l']=true;}
+  if(e.key==='ArrowRight'||e.key==='d'){e.preventDefault();pressed['r']=true;}
+});
+document.addEventListener('keyup',e=>{
+  if(e.key==='ArrowUp'||e.key==='w') delete pressed['u'];
+  if(e.key==='ArrowDown'||e.key==='s') delete pressed['d'];
+  if(e.key==='ArrowLeft'||e.key==='a') delete pressed['l'];
+  if(e.key==='ArrowRight'||e.key==='d') delete pressed['r'];
+});
+rbtn.addEventListener('click', init);
+
+// ---- DRAW ----
+function drawGround(){
+  for(let r=0;r<ROWS;r++) for(let c=0;c<COLS;c++){
+    ctx.fillStyle=((r+c)%2===0)?'#1a5226':'#14451f';
+    ctx.fillRect(c*TILE,r*TILE,TILE,TILE);
+  }
+  ctx.strokeStyle='rgba(0,0,0,0.18)'; ctx.lineWidth=0.5;
+  for(let r=0;r<=ROWS;r++){ctx.beginPath();ctx.moveTo(0,r*TILE);ctx.lineTo(W,r*TILE);ctx.stroke();}
+  for(let c=0;c<=COLS;c++){ctx.beginPath();ctx.moveTo(c*TILE,0);ctx.lineTo(c*TILE,H);ctx.stroke();}
+  let vg=ctx.createRadialGradient(W/2,H/2,H*0.2,W/2,H/2,H*0.85);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.55)');
+  ctx.fillStyle=vg; ctx.fillRect(0,0,W,H);
+}
+
+function drawRose(r){
+  let cx=r.x*TILE+TILE/2, cy=r.y*TILE+TILE/2;
+  let by=Math.sin(animFrame*0.055+r.ph)*2.5;
+  let gl=ctx.createRadialGradient(cx,cy+by,0,cx,cy+by,14);
+  gl.addColorStop(0,'rgba(220,50,80,0.35)'); gl.addColorStop(1,'rgba(220,50,80,0)');
+  ctx.fillStyle=gl; ctx.beginPath(); ctx.arc(cx,cy+by,14,0,Math.PI*2); ctx.fill();
+  ctx.font='16px serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillText('🌹',cx,cy+by);
+}
+
+function drawKnight(px,py,step,fx){
+  ctx.save(); ctx.translate(px,py);
+  if(fx<0) ctx.scale(-1,1);
+  let leg=Math.sin(step*0.5)*4;
+  let aura=ctx.createRadialGradient(0,0,2,0,0,22);
+  aura.addColorStop(0,'rgba(200,160,50,0.14)'); aura.addColorStop(1,'rgba(200,160,50,0)');
+  ctx.fillStyle=aura; ctx.beginPath(); ctx.arc(0,0,22,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0,14,9,3,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#5a6878'; ctx.fillRect(-6,3,5,10+leg); ctx.fillRect(1,3,5,10-leg);
+  ctx.fillStyle='#2a2a2a'; ctx.fillRect(-7,12+leg,6,4); ctx.fillRect(0,12-leg,6,4);
+  ctx.fillStyle='#a8b6c0'; ctx.fillRect(-8,-5,16,12);
+  ctx.fillStyle='#c0392b'; ctx.fillRect(-1.5,-3,3,7); ctx.fillRect(-4.5,-1,9,3);
+  ctx.fillStyle='#8898a4'; ctx.fillRect(-12,-3,5,9); ctx.fillRect(7,-3,5,9);
+  ctx.fillStyle='#d4af37'; ctx.fillRect(11,-19,2.5,13);
+  ctx.fillStyle='#7a4010'; ctx.fillRect(8,-7,8,3);
+  ctx.fillStyle='#889298'; ctx.beginPath(); ctx.arc(0,-13,9,Math.PI,0); ctx.fill(); ctx.fillRect(-9,-13,18,5);
+  ctx.fillStyle='#444c54'; ctx.fillRect(-7,-15,14,5);
+  ctx.fillStyle='rgba(255,220,120,0.15)'; ctx.fillRect(-7,-15,14,2);
+  ctx.fillStyle='#c0392b';
+  ctx.beginPath(); ctx.moveTo(-1,-21); ctx.quadraticCurveTo(-7,-29,0,-36); ctx.quadraticCurveTo(4,-27,1,-21); ctx.fill();
+  ctx.restore();
+}
+
+function drawDragon(rx,ry,d){
+  ctx.save(); ctx.translate(rx,ry);
+  let w=Math.sin(d.wing)*15, t=Math.sin(d.tail)*10;
+  let bob=Math.sin(d.wing*0.5)*4, mo=d.mouth;
+  ctx.translate(0,bob);
+  let dg=ctx.createRadialGradient(0,0,10,0,0,44);
+  dg.addColorStop(0,`rgba(180,20,0,${0.12+mo*0.22})`); dg.addColorStop(1,'rgba(180,20,0,0)');
+  ctx.fillStyle=dg; ctx.beginPath(); ctx.arc(0,0,44,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,0.28)'; ctx.beginPath(); ctx.ellipse(0,26,20,6,0,0,Math.PI*2); ctx.fill();
+  // TAIL
+  ctx.save(); ctx.lineCap='round';
+  ctx.strokeStyle='#1a5c0c'; ctx.lineWidth=10;
+  ctx.beginPath(); ctx.moveTo(-10,10); ctx.bezierCurveTo(-26,22,-38+t,32,-30+t*0.5,48); ctx.stroke();
+  ctx.strokeStyle='#2e8c1a'; ctx.lineWidth=6; ctx.stroke();
+  for(let i=1;i<5;i++){
+    let f=i/4.5, tx2=-10+(-20*f)+t*f*0.5, ty2=10+38*f;
+    ctx.fillStyle='#0c3608'; ctx.save(); ctx.translate(tx2,ty2); ctx.rotate(-0.5+f*0.3);
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-3.5,-9); ctx.lineTo(3.5,-9); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  ctx.fillStyle='#0c3608'; ctx.save(); ctx.translate(-30+t*0.5,48);
+  ctx.beginPath(); ctx.moveTo(0,-10); ctx.lineTo(7,0); ctx.lineTo(0,10); ctx.lineTo(-7,0); ctx.closePath(); ctx.fill(); ctx.restore();
+  ctx.restore();
+  // WINGS
+  for(let side of[-1,1]){
+    ctx.save(); ctx.scale(side,1);
+    ctx.fillStyle='rgba(16,82,8,0.88)';
+    ctx.beginPath(); ctx.moveTo(7,0); ctx.bezierCurveTo(24,-6+w,52,-4+w,50,16+w); ctx.bezierCurveTo(42,24+w,18,16,7,10); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle='#0a3a06'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.strokeStyle='rgba(6,50,3,0.4)'; ctx.lineWidth=0.9;
+    for(let i=0;i<4;i++){ ctx.beginPath(); ctx.moveTo(7+i,-1+i*2); ctx.bezierCurveTo(22,-2+w,40+i*2,6+w,44+i*3,14+w); ctx.stroke(); }
+    ctx.fillStyle='#0c3608';
+    for(let i=0;i<3;i++){ let wx2=44+i*3,wy=14+w-i*2; ctx.beginPath(); ctx.moveTo(wx2,wy); ctx.lineTo(wx2+6,wy-4); ctx.lineTo(wx2+2,wy+4); ctx.closePath(); ctx.fill(); }
+    ctx.restore();
+  }
+  // BODY
+  let bg=ctx.createRadialGradient(-3,2,3,0,4,18);
+  bg.addColorStop(0,'#44b822'); bg.addColorStop(1,'#1e6810');
+  ctx.fillStyle=bg; ctx.beginPath(); ctx.ellipse(0,5,16,14,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='#0c3a08'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle='#6ee038'; ctx.beginPath(); ctx.ellipse(0,9,8,8,0,0,Math.PI*2); ctx.fill();
+  ctx.strokeStyle='rgba(50,160,20,0.4)'; ctx.lineWidth=0.8;
+  for(let i=0;i<3;i++){ ctx.beginPath(); ctx.ellipse(0,5+i*3,6-i,2,0,0,Math.PI); ctx.stroke(); }
+  ctx.fillStyle='#0a2e06';
+  let rX=[-7,-3,1,5,8], rH=[13,17,15,11,8];
+  for(let i=0;i<rX.length;i++){ ctx.beginPath(); ctx.moveTo(rX[i],-4); ctx.lineTo(rX[i]-3,-4-rH[i]); ctx.lineTo(rX[i]+3,-4-rH[i]+5); ctx.closePath(); ctx.fill(); }
+  // NECK
+  ctx.fillStyle='#1e6810';
+  ctx.beginPath(); ctx.moveTo(-8,-6); ctx.bezierCurveTo(-12,-20,-6,-34,-2,-38); ctx.bezierCurveTo(6,-34,10,-20,8,-6); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#0c3a08'; ctx.lineWidth=0.8; ctx.stroke();
+  // HEAD
+  ctx.fillStyle='#3aaa20';
+  ctx.beginPath();
+  ctx.moveTo(-14,-30); ctx.bezierCurveTo(-16,-44,-8,-54,0,-54);
+  ctx.bezierCurveTo(8,-54,16,-44,16,-32); ctx.bezierCurveTo(18,-22,10,-20,4,-22);
+  ctx.bezierCurveTo(-4,-20,-12,-22,-14,-30); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#0a3a06'; ctx.lineWidth=1; ctx.stroke();
+  ctx.strokeStyle='rgba(8,60,3,0.22)'; ctx.lineWidth=0.7;
+  ctx.beginPath(); ctx.arc(-3,-40,5,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(5,-42,4,0,Math.PI*2); ctx.stroke();
+  // HORNS
+  ctx.fillStyle='#3e2204';
+  ctx.beginPath(); ctx.moveTo(-10,-48); ctx.bezierCurveTo(-20,-60,-22,-72,-12,-76); ctx.bezierCurveTo(-8,-70,-4,-60,-4,-48); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(4,-48); ctx.bezierCurveTo(14,-60,16,-72,6,-76); ctx.bezierCurveTo(2,-70,-2,-60,-2,-48); ctx.closePath(); ctx.fill();
+  ctx.fillStyle='#2c1802';
+  ctx.beginPath(); ctx.moveTo(-13,-32); ctx.lineTo(-22,-44); ctx.lineTo(-11,-38); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(15,-32); ctx.lineTo(24,-44); ctx.lineTo(13,-38); ctx.closePath(); ctx.fill();
+  // SNOUT
+  ctx.fillStyle='#267a12';
+  ctx.beginPath(); ctx.moveTo(4,-22); ctx.bezierCurveTo(8,-20,22,-24,22,-34); ctx.bezierCurveTo(22,-42,14,-44,8,-42); ctx.bezierCurveTo(4,-38,2,-30,4,-22); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle='#0a3a06'; ctx.lineWidth=0.8; ctx.stroke();
+  ctx.fillStyle='#062004';
+  ctx.beginPath(); ctx.ellipse(11,-36,2,1.5,0.4,0,Math.PI*2); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(16,-34,2,1.5,0.4,0,Math.PI*2); ctx.fill();
+  // MOUTH
+  if(mo>0.05){
+    ctx.fillStyle='#1a6010';
+    ctx.beginPath(); ctx.moveTo(4,-22); ctx.bezierCurveTo(8,-16+mo*12,20,-16+mo*12,22,-24); ctx.bezierCurveTo(20,-28,8,-26,4,-22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle='#6a0000';
+    ctx.beginPath(); ctx.moveTo(6,-22); ctx.bezierCurveTo(9,-17+mo*11,19,-17+mo*11,21,-24); ctx.bezierCurveTo(19,-26,9,-25,6,-22); ctx.fill();
+    ctx.fillStyle='#f0ffe0';
+    for(let i=0;i<5;i++){ let tx=6+i*3; ctx.beginPath(); ctx.moveTo(tx-1.5,-23); ctx.lineTo(tx,-18+mo*5); ctx.lineTo(tx+1.5,-23); ctx.fill(); }
+    if(mo>0.5){
+      ctx.strokeStyle='#cc0033'; ctx.lineWidth=2; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(12,-19+mo*6); ctx.lineTo(12,-13+mo*7); ctx.stroke();
+      ctx.lineWidth=1.5;
+      ctx.beginPath(); ctx.moveTo(12,-13+mo*7); ctx.lineTo(8,-10+mo*7); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(12,-13+mo*7); ctx.lineTo(16,-10+mo*7); ctx.stroke();
+    }
+    for(let layer=0;layer<3;layer++){
+      let sz=1+(2-layer)*0.45;
+      let g=ctx.createRadialGradient(24,-26,0,30,-26,32*mo*sz);
+      g.addColorStop(0,['rgba(255,255,160,1)','rgba(255,130,0,0.9)','rgba(220,20,0,0.5)'][layer]);
+      g.addColorStop(1,'rgba(200,0,0,0)');
+      ctx.fillStyle=g; ctx.save(); ctx.translate(24,-26+mo*2); ctx.scale(1+mo*sz*0.5,0.44+mo*0.35);
+      ctx.beginPath(); ctx.ellipse(9*mo,0,28*mo,11*mo,0,0,Math.PI*2); ctx.fill(); ctx.restore();
+    }
+  }
+  // EYE
+  ctx.fillStyle='rgba(255,200,0,0.2)'; ctx.beginPath(); ctx.ellipse(-4,-40,8,8,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#ffcc00'; ctx.beginPath(); ctx.ellipse(-4,-40,5.5,5.5,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(-4,-40,2,4.5,0,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.beginPath(); ctx.ellipse(-2,-42,1.5,1.5,0,0,Math.PI*2); ctx.fill();
+  let eg=ctx.createRadialGradient(-4,-40,0,-4,-40,9);
+  eg.addColorStop(0,`rgba(255,200,0,${0.1+mo*0.25})`); eg.addColorStop(1,'rgba(255,200,0,0)');
+  ctx.fillStyle=eg; ctx.beginPath(); ctx.arc(-4,-40,9,0,Math.PI*2); ctx.fill();
+  ctx.restore();
+}
+
+function drawWin(){
+  ctx.fillStyle='rgba(5,2,18,0.72)'; ctx.fillRect(0,0,W,H);
+  let t=Math.min((animFrame-winFrame)/60,1);
+  let sc=t<0.55 ? t/0.55 : 1+Math.sin((t-0.55)*Math.PI)*0.18;
+  sc=Math.min(sc,1.06);
+  ctx.save(); ctx.translate(W/2,H/2-10); ctx.scale(sc,sc);
+  ctx.shadowColor='#e74c3c'; ctx.shadowBlur=60;
+  ctx.font='bold 160px Georgia,serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  let ga=ctx.createLinearGradient(0,-80,0,80);
+  ga.addColorStop(0,'#ff8c00'); ga.addColorStop(0.5,'#e74c3c'); ga.addColorStop(1,'#8b0000');
+  ctx.fillStyle=ga; ctx.fillText('A',0,0);
+  ctx.shadowBlur=0; ctx.font='28px serif';
+  for(let i=0;i<8;i++){
+    let a=(i/8)*Math.PI*2+(animFrame-winFrame)*0.022;
+    ctx.fillText('🌹',Math.cos(a)*115,Math.sin(a)*115);
+  }
+  ctx.restore();
+  ctx.globalAlpha=Math.max(0,Math.min((t-0.45)*2.5,1));
+  ctx.font='700 17px Cinzel,serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+  ctx.fillStyle='#f0c040'; ctx.fillText('Sant Jordi és victoriós! ⚔️',W/2,H/2+122);
+  ctx.globalAlpha=1;
+}
+
+// ---- LOOP ----
+let lastT=0;
+function loop(now){
+  let dt=now-lastT; lastT=now;
+  animFrame++;
+
+  if(gameState==='play'){
+    playerTimer+=dt;
+    if(playerTimer>130){
+      playerTimer=0;
+      let mx=0,my=0;
+      if(pressed['u'])my=-1; if(pressed['d'])my=1;
+      if(pressed['l'])mx=-1; if(pressed['r'])mx=1;
+      if(mx||my){
+        let nx=player.x+mx, ny=player.y+my;
+        if(nx>=0&&nx<COLS) player.x=nx;
+        if(ny>=0&&ny<ROWS) player.y=ny;
+        if(mx) player.facing=mx;
+        player.step++;
+      }
+    }
+    player.px += (player.x*TILE+TILE/2 - player.px)*0.28;
+    player.py += (player.y*TILE+TILE/2+4 - player.py)*0.28;
+
+    dragonTimer+=dt;
+    if(dragonTimer>640){
+      dragonTimer=0;
+      let dx=player.x-dragon.x, dy=player.y-dragon.y;
+      if(Math.abs(dx)>=Math.abs(dy)) dragon.x+=Math.sign(dx);
+      else dragon.y+=Math.sign(dy);
+      dragon.x=Math.max(0,Math.min(COLS-1,dragon.x));
+      dragon.y=Math.max(0,Math.min(ROWS-1,dragon.y));
+    }
+    dragon.rx += (dragon.x*TILE+TILE/2 - dragon.rx)*0.075;
+    dragon.ry += (dragon.y*TILE+TILE/2+4 - dragon.ry)*0.075;
+    dragon.wing+=0.075; dragon.tail+=0.048;
+    let dist=Math.hypot(player.x-dragon.x,player.y-dragon.y);
+    dragon.mouth += (dist<=2?1:-1)*0.075;
+    dragon.mouth=Math.max(0,Math.min(1,dragon.mouth));
+
+    let ri=roses.findIndex(r=>r.x===player.x&&r.y===player.y);
+    if(ri!==-1){
+      spawnParticles(roses[ri].x*TILE+TILE/2,roses[ri].y*TILE+TILE/2,'#e74c3c',18);
+      roses.splice(ri,1);
+      roseCount.textContent=(TOTAL-roses.length)+'';
+    }
+    if(roses.length===0){ gameState='win'; winFrame=animFrame; }
+    if(Math.hypot(dragon.rx-player.px,dragon.ry-player.py)<TILE*0.9){
+      gameState='dead';
+      spawnParticles(player.px,player.py,'#ff6600',28);
+      ovTitle.style.color='#e74c3c'; ovTitle.textContent="El drac t'ha cremat!";
+      ovSub.textContent='Intenta-ho de nou, cavaller...'; ovEmoji.textContent='🐉🔥';
+      overlay.classList.add('show');
+    }
+  } else {
+    dragon.wing+=0.075; dragon.tail+=0.048;
+  }
+
+  drawGround();
+  roses.forEach(r=>drawRose(r));
+  drawKnight(player.px,player.py,player.step,player.facing);
+  drawDragon(dragon.rx,dragon.ry,dragon);
+  updateParticles();
+
+  if(gameState==='win'){
+    drawWin();
+    if(!overlay.classList.contains('show') && (animFrame-winFrame)>90){
+      ovTitle.style.color='#f0c040'; ovTitle.textContent='AMOR!';
+      ovSub.textContent='Has recollit totes les roses!'; ovEmoji.textContent='🌹⚔️🏰';
+      overlay.classList.add('show');
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+init();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
